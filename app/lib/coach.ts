@@ -104,6 +104,57 @@ export function analyzeRuns(runs: Run[], today: Date = new Date()): Analysis {
   };
 }
 
+export type WeeklyTrendPoint = {
+  /** ISO date (YYYY-MM-DD) of the earliest day in this 7-day window. */
+  weekStart: string;
+  /** Short "M/D" label for chart axes. */
+  label: string;
+  distanceKm: number;
+  avgPaceSecPerKm: number | null;
+};
+
+/**
+ * Buckets runs into `weeks` trailing 7-day windows (oldest first) for trend
+ * charts. Uses the same "days ago" bucketing as `analyzeRuns` rather than
+ * calendar weeks, so a single week's worth of history still produces one point.
+ */
+export function weeklyTrends(
+  runs: Run[],
+  weeks: number = 8,
+  today: Date = new Date()
+): WeeklyTrendPoint[] {
+  const points: WeeklyTrendPoint[] = [];
+
+  for (let w = weeks - 1; w >= 0; w--) {
+    const minDaysAgo = w * 7;
+    const maxDaysAgo = minDaysAgo + 7;
+    const weekRuns = runs.filter((r) => {
+      const d = daysAgo(r.date, today);
+      return d >= minDaysAgo && d < maxDaysAgo;
+    });
+
+    const distanceKm = sumDistance(weekRuns);
+    const pacedRuns = weekRuns.filter((r) => r.distanceKm > 0);
+    const avgPaceSecPerKm =
+      pacedRuns.length > 0
+        ? pacedRuns.reduce((sum, r) => sum + paceSecPerKm(r), 0) /
+          pacedRuns.length
+        : null;
+
+    const weekStartDate = startOfDay(today);
+    weekStartDate.setDate(weekStartDate.getDate() - (maxDaysAgo - 1));
+
+    points.push({
+      weekStart: weekStartDate.toISOString().slice(0, 10),
+      label: `${weekStartDate.getMonth() + 1}/${weekStartDate.getDate()}`,
+      distanceKm: Math.round(distanceKm * 10) / 10,
+      avgPaceSecPerKm,
+    });
+  }
+
+  return points;
+}
+
 /**
  * Explainable, rule-based next-workout suggestion. Every branch attaches the
  * concrete numbers that triggered it to `reasons` so the recommendation can

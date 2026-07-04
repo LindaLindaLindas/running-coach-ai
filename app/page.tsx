@@ -1,6 +1,12 @@
 import Link from "next/link";
-import { analyzeRuns, formatPace, suggestNextWorkout } from "@/app/lib/coach";
+import {
+  analyzeRuns,
+  formatPace,
+  suggestNextWorkout,
+  weeklyTrends,
+} from "@/app/lib/coach";
 import { getAllRuns } from "@/app/lib/runs";
+import { TrendChart } from "@/app/components/TrendChart";
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
@@ -15,6 +21,7 @@ export default async function Home() {
   const runs = getAllRuns();
   const analysis = analyzeRuns(runs);
   const suggestion = suggestNextWorkout(runs);
+  const trends = weeklyTrends(runs);
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-6 py-12">
@@ -70,6 +77,29 @@ export default async function Home() {
             <li key={i}>{reason}</li>
           ))}
         </ul>
+      </section>
+
+      <section>
+        <h2 className="text-lg font-semibold">推移(直近8週)</h2>
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <TrendChart
+            title="週間走行距離"
+            kind="bar"
+            unit="km"
+            points={trends.map((t) => ({ label: t.label, value: t.distanceKm }))}
+            emptyMessage="まだ記録がありません"
+          />
+          <TrendChart
+            title="週平均ペース"
+            kind="line"
+            unit="pace"
+            points={trends.map((t) => ({
+              label: t.label,
+              value: t.avgPaceSecPerKm,
+            }))}
+            emptyMessage="まだ記録がありません"
+          />
+        </div>
       </section>
 
       <Link

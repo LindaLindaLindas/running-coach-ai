@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(jobs -l)",
+      "Bash(curl -s -o /dev/null -w \"port 3000: %{http_code}\\\\n\" http://localhost:3000/)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:3000/ --max-time 5)",
+      "Bash(grep -o 'name=\"\\\\$ACTION_ID[^\"]*\"\\\\|\\\\$ACTION_ID_[A-F0-9]*' /tmp/claude-1000/-workspaces-running-coach-ai/2c667ea6-c1a4-442d-98ed-983bbc1f7835/scratchpad/runs_page.html)",
+      "Skill(fewer-permission-prompts)",
+      "Skill(fewer-permission-prompts:*)",
+      "Bash(ls -1t ~/.claude/projects/*/*.jsonl 2>/dev/null | head -50 | wc -l *)",
+      "Read(//home/codespace/.claude/projects/**)",
+      "Bash(python3)",
+      "Bash(curl -s *)",
+      "Bash(npm run dev)",
+      "Bash(git -C /workspaces/running-coach-ai status)",
+      "Bash(node /tmp/claude-1000/-workspaces-running-coach-ai/2c667ea6-c1a4-442d-98ed-983bbc1f7835/scratchpad/verify_form.mjs)",
+      "Bash(node /workspaces/running-coach-ai/.verify_form.tmp.mjs)",
+      "Bash(node -e ' *)",
+      "Bash(node /tmp/claude-1000/bundled-skills/2.1.201/9016cbc948b3d8236752c8be6e472110/dataviz/scripts/validate_palette.js \"#2a78d6\" --mode light --surface \"#ffffff\")",
+      "Bash(node /tmp/claude-1000/bundled-skills/2.1.201/9016cbc948b3d8236752c8be6e472110/dataviz/scripts/validate_palette.js \"#3987e5\" --mode dark --surface \"#0a0a0a\")",
+      "Bash(node /workspaces/running-coach-ai/.verify_charts.tmp.mjs)",
+      "Bash(node --experimental-vm-modules -e ' *)",
+      "Bash(git -C /workspaces/running-coach-ai log --oneline -5)",
+      "Bash(git -C /workspaces/running-coach-ai check-ignore -v /workspaces/running-coach-ai/.claude/settings.local.json)",
+      "Bash(git -C /workspaces/running-coach-ai add app/lib/actions.ts app/lib/coach.ts app/page.tsx app/runs/page.tsx app/runs/RunForm.tsx app/components/ .claude/settings.json)"
+    ]
+  }
+}
